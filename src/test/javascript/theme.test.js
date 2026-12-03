@@ -1,4 +1,5 @@
-const { loadApp, requireApp, readIndexHtml } = require('./setup/loadApp');
+const path = require('path');
+const { loadApp, requireApp, readIndexHtml, HTML_PATH } = require('./setup/loadApp');
 
 const THEME_KEY = 'ops-theme';
 
@@ -51,11 +52,13 @@ describe('theme toggle (TODO-231)', () => {
     expect(appKey).toBe(THEME_KEY);
     localStorage.setItem(appKey, 'light');
 
-    // The pre-paint script in <head> (not run by loadApp, which mounts <body> only)
-    // must read the same key as app.js, or the page flashes the wrong theme on load.
+    // The pre-paint script theme-init.js (loaded from <head>, so not run by loadApp,
+    // which mounts <body> only) must read the same key as app.js, or the page flashes
+    // the wrong theme on load. It must be external, not inline, so a strict CSP allows it.
     const head = readIndexHtml().match(/<head>([\s\S]*)<\/head>/)[1];
-    const preload = head.match(/<script>([\s\S]*?)<\/script>/)[1];
-    new Function(preload)();
+    expect(head).toMatch(/<script src="theme-init\.js"><\/script>\s*<link rel="stylesheet"/);
+    expect(head).not.toMatch(/<script>/);
+    jest.isolateModules(() => require(path.join(path.dirname(HTML_PATH), 'theme-init.js')));
     expect(theme(document)).toBe('light');
 
     document.documentElement.removeAttribute('data-theme');

@@ -4,18 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Marlowe &amp; Finch Operations</title>
-  <script>
-    // Apply the stored theme before first paint so the wall screen never flashes light.
-    // Must use the same key as THEME_KEY in app.js (checked by theme.test.js).
-    (function () {
-      try {
-        var stored = localStorage.getItem('ops-theme');
-        if (stored === 'light' || stored === 'dark') {
-          document.documentElement.setAttribute('data-theme', stored);
-        }
-      } catch (e) { /* storage unavailable: keep the dark default */ }
-    })();
-  </script>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
